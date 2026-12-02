@@ -22,12 +22,12 @@ Contribute
 
 ::::{grid-item-card} Why Get Certified
 
-This learning path is designed to prepare you directly for the **OpenUSD Development Certification** exam—ensuring you gain real-world, in-demand skills and are ready for industry-recognized credentials.
+Learn OpenUSD prepares you for two NVIDIA certifications: the associate-level **OpenUSD Foundations and Workflows** exam for workflow planners, and the professional-level **OpenUSD Development** exam for pipeline builders. Both validate real-world, in-demand skills with an industry-recognized credential.
 +++
-:::{button-ref} why-openusd-developer-certification
+:::{button-ref} certification-paths
 :color: primary
 :shadow:
-Learn more
+Choose your path
 :::
 
 ::::
@@ -48,11 +48,11 @@ Learn more
 A single-page entrypoint for OpenUSD learning, validation, optimization, performance, and ecosystem resources.
 :::
 
-:::{grid-item-card} NCA OpenUSD Foundations and Workflows Study Guide
-:link: nca-ousd-study-guide
+:::{grid-item-card} OpenUSD Certification Paths
+:link: certification-paths
 :link-type: doc
 
-Study guide and practice workbook for the OpenUSD Foundations and Workflows associate certification, in PDF and agent-readable Markdown.
+Compare the associate and professional certifications, then go to the study guide and exam page for your path.
 :::
 
 :::{grid-item-card} Developer Resources
@@ -79,6 +79,7 @@ The official OpenUSD documentation.
 Overview <self>
 what-openusd/index
 Why Get Certified <why-openusd-developer-certification>
+Certification Paths <certification-paths>
 stage-setting/index
 scene-description-blueprints/index
 composition-basics/index
