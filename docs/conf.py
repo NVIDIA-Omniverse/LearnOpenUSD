@@ -64,7 +64,7 @@ extensions = [
 tippy_skip_urls = (r"^(?!.*glossary\.html#term-).*$",)
 
 templates_path = ['_templates']
-exclude_patterns = ['_includes/**', '_build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['_includes/**', 'exercise_content/**', '_build', 'Thumbs.db', '.DS_Store']
 myst_enable_extensions = ['colon_fence', 'html_image', 'attrs_inline', 'attrs_block']
 myst_title_to_header = True
 myst_number_code_blocks = ['python', 'py', 'usda', 'usd']

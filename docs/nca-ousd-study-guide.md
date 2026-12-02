@@ -41,3 +41,12 @@ The same content as a single file with machine-readable metadata, for ingestion 
 Work through the recommended training path and the study lessons first, then answer the practice questions without reading the explanations. Each lesson check and practice answer links to a reading ID in the guide's reference register, so you can return to the source material for anything you cannot explain in your own words.
 
 The [Learn OpenUSD curriculum](index.md) is the companion training for this material. Note that the curriculum is written for the development-focused certification, so its Python exercises are optional at the associate level.
+
+## Take the exam
+
+When you're ready, register on the exam page, which also has the official exam outline. Not sure whether the associate or professional exam fits your role? [Compare the two certification paths](certification-paths.md).
+
+```{button-link} https://www.nvidia.com/en-us/learn/certification/openusd-foundations-workflows-associate/
+:color: primary
+Go to the exam page
+```
