@@ -1,6 +1,6 @@
 ---
-title: "NVIDIA Certified Associate: OpenUSD Foundations and Workflows (NCA-OUSD) study guide"
-exam_code: "NCA-OUSD"
+title: "NVIDIA Certified Associate: OpenUSD Foundations and Workflows (NCA-OFW) study guide"
+exam_code: "NCA-OFW"
 version: "0.4"
 date: "24 November 2026"
 status: "Technical review complete; program decisions outstanding"
@@ -430,7 +430,7 @@ questions_index:
     readings: ["R16", "R17"]
 ---
 
-# NCA-OUSD study guide — agent edition
+# NCA-OFW study guide — agent edition
 
 Version 0.4 · 24 November 2026 · Technical review complete; program decisions outstanding
 
