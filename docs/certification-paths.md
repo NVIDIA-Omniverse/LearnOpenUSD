@@ -20,12 +20,14 @@ See each exam page for current pricing, registration, and the full exam outline.
 
 ## Get started
 
+Use [Learn OpenUSD](index.md) alongside the study guide for your chosen exam. Associate candidates can skip the Python exercises.
+
 ::::{grid} 1 1 2 2
 :gutter: 2
 
 :::{grid-item-card} Associate: OpenUSD Foundations and Workflows
 
-For workflow planners. Study the fundamentals, workflow design, and pipeline planning with the associate study guide and practice workbook.
+Foundational OpenUSD knowledge for designing workflows, defining requirements, and planning pipelines.
 +++
 ```{button-ref} nca-ousd-study-guide
 :color: primary
@@ -43,7 +45,7 @@ Go to the exam page
 
 :::{grid-item-card} Professional: OpenUSD Development
 
-For pipeline builders. Work through the Learn OpenUSD curriculum, then review the additional materials in the professional study guide.
+Advanced OpenUSD programming skills for building, integrating, and automating pipelines.
 +++
 ```{button-link} https://dam-cdn.nvd.orangelogic.com/AssetLink/sjrg2vjhic7285sph487x53f5e54erf7.pdf
 :color: primary
@@ -73,7 +75,3 @@ Choose an exam to see its domains and their weights, with the Learn OpenUSD less
 <script src="./_static/data/certification-roadmap-checkpoints.js"></script>
 <script src="./_static/js/certification-roadmap.js"></script>
 ```
-
-## How Learn OpenUSD fits in
-
-The [Learn OpenUSD curriculum](index.md) is written for the professional certification and is the companion training for both. Associate candidates can skip its Python exercises. To learn why certification matters for you and your team, see [OpenUSD Development Certification: What It Is and Why It Matters](why-openusd-developer-certification.md).
