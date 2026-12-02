@@ -1,6 +1,6 @@
 # NCA OpenUSD Foundations and Workflows Study Guide
 
-A study guide and practice workbook for the **NVIDIA Certified Associate: OpenUSD Foundations and Workflows (NCA-OUSD)** exam.
+A study guide and practice workbook for the **NVIDIA Certified Associate: OpenUSD Foundations and Workflows (NCA-OFW)** exam.
 
 The guide covers 30 blueprint tasks across four domains, three supplemental topic groups, five worked workflow cases, and 24 formative practice questions with an explanation for every option. It teaches the concepts through instructional scenarios and does not reproduce operational exam questions.
 
