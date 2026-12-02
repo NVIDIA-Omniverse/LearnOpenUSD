@@ -61,6 +61,19 @@ Go to the exam page
 
 ::::
 
+## Plan your study
+
+Choose an exam to see its domains and their weights, with the Learn OpenUSD lessons and practice checkpoints for each one. Check off topics as you go. Your progress is saved in this browser only.
+
+```{raw} html
+<openusd-roadmap embedded>
+  <p>The interactive roadmap needs JavaScript. You can still use the study guide and exam page for your path above.</p>
+</openusd-roadmap>
+<script src="./_static/data/certification-roadmap-curriculum.js"></script>
+<script src="./_static/data/certification-roadmap-checkpoints.js"></script>
+<script src="./_static/js/certification-roadmap.js"></script>
+```
+
 ## How Learn OpenUSD fits in
 
 The [Learn OpenUSD curriculum](index.md) is written for the professional certification and is the companion training for both. Associate candidates can skip its Python exercises. To learn why certification matters for you and your team, see [OpenUSD Development Certification: What It Is and Why It Matters](why-openusd-developer-certification.md).
