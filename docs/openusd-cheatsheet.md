@@ -22,6 +22,7 @@ Use this page as a single-page entrypoint for OpenUSD learning, validation, opti
 - [Learn OpenUSD](./index.md) `[NVIDIA]`
 - [Learn OpenUSD YouTube Playlist](https://www.youtube.com/playlist?list=PL3jK4xNnlCVcae9UrxpVWyFw63QCFA6JA) `[NVIDIA]`
 - [Assembling Digital Twins With OV / USD](https://docs.nvidia.com/learning/physical-ai/assembling-digital-twins/latest/index.html) `[NVIDIA]`
+- [Choose Your OpenUSD Certification Path](./certification-paths.md) `[NVIDIA]`
 - [The Path to OpenUSD Certification](https://www.youtube.com/playlist?list=PL3jK4xNnlCVf3HuZD4qOWlKlouJyh6Prb) `[NVIDIA]`
 - [DLI: Fundamentals of Working with OpenUSD](https://learn.nvidia.com/courses/course-detail?course_id=course-v1:DLI+S-OV-15+V1) `[NVIDIA]`
 
