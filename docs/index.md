@@ -101,7 +101,7 @@ OpenUSD Cheatsheet <openusd-cheatsheet>
 usdview-install-instructions
 install-usda-syntax
 jupyter-notebook-setup
-NCP OpenUSD Development Study Guide <https://dam-cdn.nvd.orangelogic.com/AssetLink/sjrg2vjhic7285sph487x53f5e54erf7.pdf>
+NCP OpenUSD Development Study Guide <https://developer.nvidia.com/downloads/omniverse/learning/openusd/ncp-openusd-development-study-guide-v0.1.pdf>
 NCA OpenUSD Foundations and Workflows Study Guide <nca-ousd-study-guide>
 :::
 
