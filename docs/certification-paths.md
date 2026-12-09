@@ -47,7 +47,7 @@ Go to the exam page
 
 Advanced OpenUSD programming skills for building, integrating, and automating pipelines.
 +++
-```{button-link} https://dam-cdn.nvd.orangelogic.com/AssetLink/sjrg2vjhic7285sph487x53f5e54erf7.pdf
+```{button-link} https://developer.nvidia.com/downloads/omniverse/learning/openusd/ncp-openusd-development-study-guide-v0.1.pdf
 :color: primary
 :outline:
 :expand:

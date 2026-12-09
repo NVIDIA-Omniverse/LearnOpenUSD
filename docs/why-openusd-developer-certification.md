@@ -43,7 +43,7 @@ Start by taking the open-sourced Learn OpenUSD curriculum. We designed it to be 
 
 🎓 **Find additional resources on the [OpenUSD Development Certification exam page](https://www.nvidia.com/en-us/learn/certification/openusd-development-professional/) and the [OpenUSD Foundations and Workflows Certification exam page](https://www.nvidia.com/en-us/learn/certification/openusd-foundations-workflows-associate/).**
 
-Once you’ve built a foundation with the Learn OpenUSD content, review the study guide for your exam: the [OpenUSD Development study guide](https://dam-cdn.nvd.orangelogic.com/AssetLink/sjrg2vjhic7285sph487x53f5e54erf7.pdf) or the [OpenUSD Foundations and Workflows study guide](nca-ousd-study-guide.md). When you’re ready, register for the exam and take it at home at your own convenience.
+Once you’ve built a foundation with the Learn OpenUSD content, review the study guide for your exam: the [OpenUSD Development study guide](https://developer.nvidia.com/downloads/omniverse/learning/openusd/ncp-openusd-development-study-guide-v0.1.pdf) or the [OpenUSD Foundations and Workflows study guide](nca-ousd-study-guide.md). When you’re ready, register for the exam and take it at home at your own convenience.
 
 Not sure which exam fits your role? Compare them side by side.
 

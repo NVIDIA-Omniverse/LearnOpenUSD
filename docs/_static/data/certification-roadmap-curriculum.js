@@ -22,7 +22,7 @@
   const root = document.documentElement.dataset.content_root;
   const learn = root ? new URL(root, location.href).href : "https://docs.nvidia.com/learn-openusd/latest/";
   const official = "https://www.nvidia.com/en-us/learn/certification/";
-  const guide = "https://dam-cdn.nvd.orangelogic.com/AssetLink/sjrg2vjhic7285sph487x53f5e54erf7.pdf";
+  const guide = "https://developer.nvidia.com/downloads/omniverse/learning/openusd/ncp-openusd-development-study-guide-v0.1.pdf";
   const refs = {
     stage: ["Stage", "stage-setting/stage.html"],
     layers: ["Layers", "composition-basics/layers.html"],
