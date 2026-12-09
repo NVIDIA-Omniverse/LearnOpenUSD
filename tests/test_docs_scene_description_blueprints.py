@@ -161,6 +161,27 @@ class TestMaterialsShadersNotebook:
             assert binding_rel.GetPrim().GetPath() == bound_on
         assert (nb._work_dir / "_assets" / "material_binding_inheritance.usda").exists()
 
+    def test_cell_primvar_reader(self, run_notebook):
+        nb = run_notebook(
+            MATERIALS_NOTEBOOK,
+            tags=MATERIALS_SETUP + ["materials-primvar-reader"],
+        )
+        assert nb.stage is not None
+        mat = UsdShade.Material(nb.stage.GetPrimAtPath("/World/Looks/PrimvarColor"))
+        surface = UsdShade.Shader(nb.stage.GetPrimAtPath("/World/Looks/PrimvarColor/PreviewSurface"))
+        reader = UsdShade.Shader(nb.stage.GetPrimAtPath("/World/Looks/PrimvarColor/ColorReader"))
+        assert mat and surface and reader
+        assert reader.GetIdAttr().Get() == "UsdPrimvarReader_float3"
+        assert reader.GetInput("varname").Get() == "displayColor"
+        source = surface.GetInput("diffuseColor").GetConnectedSources()[0][0]
+        assert source.source.GetPath() == reader.GetPath() and source.sourceName == "result"
+        for i in range(3):
+            box = nb.stage.GetPrimAtPath(f"/World/Box_{i}")
+            bound, _ = UsdShade.MaterialBindingAPI(box).ComputeBoundMaterial()
+            assert bound.GetPath() == mat.GetPath()
+            assert box.GetAttribute("primvars:displayColor").HasAuthoredValue() == (i < 2)
+        assert (nb._work_dir / "_assets" / "material_primvar_reader.usda").exists()
+
 
 class TestLightsNotebook:
     """Tests for scene-description-blueprints/lights.ipynb."""

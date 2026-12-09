@@ -46,6 +46,8 @@ A shader prim names its implementation with its `info:id` {term}`attribute <Attr
 
 Shaders are wired together by *connections*. A connection is authored on an input or output and points at the source that supplies its value. The network ends at the material's terminal outputs, such as `outputs:surface` for how the surface responds to light and `outputs:displacement` for how it is displaced. A material can carry terminals for more than one shading system, for example `outputs:mdl:surface` alongside `outputs:surface`, so one material can serve renderers that use different shading languages.
 
+A shader can also take its data from the geometry it shades. A *primvar reader* shader fetches a named {term}`primvar <Primvar>`, such as a color or a set of texture coordinates, from the prim being drawn and passes it to the rest of the network.
+
 Geometry receives a material through a *binding*: a `material:binding` {term}`relationship <Relationship>` authored on the geometry prim and targeting the material. Bindings are inherited down the {term}`namespace <Namespace>` hierarchy. A binding on a parent prim applies to every descendant that has no binding of its own, so one binding can dress a whole assembly while individual parts override it.
 
 ### Working With Python
@@ -252,8 +254,74 @@ DisplayUSD(file_path, show_usd_code=True)
 An ancestor can reverse that default. Setting the strength of its binding to `strongerThanDescendants` with `SetMaterialBindingStrength()` makes the ancestor's binding win over its descendants' own bindings, which is useful when an assembly's look must not be overridden part by part.
 ```
 
+### Example 4: Reading a Color From a Primvar
+
+A material does not have to hold its own colors. In this example, three boxes share one material whose surface takes its `diffuseColor` from a `UsdPrimvarReader_float3` shader. The reader fetches the `displayColor` primvar from whichever box is being drawn. Two of the boxes author that primvar and the third does not.
+
+```{code-cell}
+:test-tags: [materials-primvar-reader]
+:emphasize-lines: 14-23
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade
+
+file_path = "_assets/material_primvar_reader.usda"
+stage: Usd.Stage = create_new_stage(file_path)
+
+world: UsdGeom.Xform = UsdGeom.Xform.Define(stage, "/World")
+stage.SetDefaultPrim(world.GetPrim())
+looks_scope: UsdGeom.Scope = UsdGeom.Scope.Define(stage, world.GetPath().AppendPath("Looks"))
+
+material: UsdShade.Material = UsdShade.Material.Define(stage, looks_scope.GetPath().AppendPath("PrimvarColor"))
+surface: UsdShade.Shader = UsdShade.Shader.Define(stage, material.GetPath().AppendPath("PreviewSurface"))
+surface.CreateIdAttr("UsdPreviewSurface")
+
+# Define a primvar reader. Its `varname` is the primvar's name without the "primvars:" prefix:
+reader: UsdShade.Shader = UsdShade.Shader.Define(stage, material.GetPath().AppendPath("ColorReader"))
+reader.CreateIdAttr("UsdPrimvarReader_float3")
+reader.CreateInput("varname", Sdf.ValueTypeNames.String).Set("displayColor")
+# The fallback is used for geometry that does not have the primvar:
+reader.CreateInput("fallback", Sdf.ValueTypeNames.Float3).Set(Gf.Vec3f(1.0, 1.0, 1.0))
+reader_result: UsdShade.Output = reader.CreateOutput("result", Sdf.ValueTypeNames.Float3)
+
+# Connect the surface's diffuse color to the reader's result:
+surface.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).ConnectToSource(reader_result)
+material.CreateSurfaceOutput().ConnectToSource(surface.ConnectableAPI(), "surface")
+
+# Define three boxes that share the material. Only the first two author a display color:
+colors: list[Gf.Vec3f | None] = [Gf.Vec3f(0.8, 0.1, 0.1), Gf.Vec3f(0.1, 0.6, 0.2), None]
+boxes: list[UsdGeom.Cube] = []
+for i, color in enumerate(colors):
+    box: UsdGeom.Cube = UsdGeom.Cube.Define(stage, world.GetPath().AppendPath(f"Box_{i}"))
+    UsdGeom.XformCommonAPI(box).SetTranslate((i * 3.0, 0.0, 0.0))
+    if color is not None:
+        box.CreateDisplayColorPrimvar().Set([color])
+    UsdShade.MaterialBindingAPI.Apply(box.GetPrim()).Bind(material)
+    boxes.append(box)
+
+# Report the color the reader supplies for each box:
+for box in boxes:
+    primvar: UsdGeom.Primvar = UsdGeom.PrimvarsAPI(box).FindPrimvarWithInheritance("displayColor")
+    if primvar.HasValue():
+        print(f"{box.GetPath()} -> {primvar.Get()[0]} from primvars:displayColor")
+    else:
+        print(f"{box.GetPath()} -> {reader.GetInput('fallback').Get()} from the reader's fallback")
+
+stage.Save()
+```
+```{code-cell}
+:tags: [remove-input]
+DisplayUSD(file_path, show_usd_code=True)
+```
+
+`Box_0` and `Box_1` author `primvars:displayColor`, so the reader returns their colors. `Box_2` has no such primvar, so the reader returns its `fallback`. One material now serves all three boxes, and changing a box's color means changing a primvar on the box, not the material.
+
+```{note}
+The viewer on this page draws `displayColor` directly and does not evaluate shading networks. It shows what a renderer would show here because the reader's fallback is white, which is also the viewer's default color.
+```
+
+The same pattern feeds textures: a `UsdPrimvarReader_float2` reads the `st` primvar and passes texture coordinates to a `UsdUVTexture` shader.
+
 ## Key Takeaways
 
-OpenUSD separates how a surface looks from the geometry that carries it. A material is a container for a network of shaders, wired together through their inputs and outputs and ending at terminal outputs that a renderer reads. Geometry receives a material through a binding, and bindings flow down the hierarchy, so one binding can dress an entire assembly while individual parts override it.
+OpenUSD separates how a surface looks from the geometry that carries it. A material is a container for a network of shaders, wired together through their inputs and outputs and ending at terminal outputs that a renderer reads. Geometry receives a material through a binding, and bindings flow down the hierarchy, so one binding can dress an entire assembly while individual parts override it. A network can also read primvars from the geometry, so one material can serve prims that differ in color.
 
 By building materials from `UsdPreviewSurface`, developers and 3D practitioners can carry a surface's look between applications with the scene itself, and add terminals for other shading systems, such as MDL or MaterialX, without giving that portability up.
