@@ -32,7 +32,7 @@ Validating OpenUSD {term}`assets <Asset>` can fix structural and compatibility i
 
 **Syntax / Schema** — *Is this even valid USD?*
 - [`usdchecker`](https://openusd.org/release/toolset.html#usdchecker) `[OpenUSD]` — OpenUSD's primary CLI validator
-- [UsdValidation framework](https://openusd.org/release/api/md_pxr_usd_validation_usd_validation__r_e_a_d_m_e.html) `[OpenUSD]` — programmatic validation API (the engine `usdchecker` uses; replaces the deprecated `UsdUtils.ComplianceChecker`)
+- [UsdValidation framework](https://github.com/PixarAnimationStudios/OpenUSD/blob/release/pxr/usdValidation/usdValidation/README.md) and [25.11 validator registry](https://openusd.org/25.11/api/class_usd_validation_registry.html) `[OpenUSD]` — programmatic validation API (the engine `usdchecker` uses; replaces the deprecated `UsdUtils.ComplianceChecker`)
 
 **Normative rules** — *Does this meet domain/vertical requirements?*
 - [VFI: OpenUSD Validation](https://docs.omniverse.nvidia.com/vfi/latest/guide/usd-validation.html) `[NVIDIA]`

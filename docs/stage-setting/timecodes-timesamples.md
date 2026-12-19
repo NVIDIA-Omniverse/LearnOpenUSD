@@ -279,10 +279,12 @@ DisplayUSD("_assets/timecode_ex2b.usda", show_usd_code=True)
 ```
 
 
+## Follow a Time Code Through a Reference
+
+A layer offset changes when a sample appears. It can also change a stored `timecode` value. Compare it with an ordinary double in [Retime and Inspect an Animated Asset](../beyond-basics/retiming-and-bounds.md) and read [Configuring TimeCode Scaling and Offsets](https://openusd.org/release/user_guides/time_and_animated_values.html#configuring-timecode-scaling-and-offsets-using-layeroffsets).
+
 ## Key Takeaways
 
 To sum it up, time code provides a unitless time ordinate scaled to real-world
 time, while time sample stores the actual attribute values at specific time code
 ordinates. Understanding these concepts unlocks a way for creating, manipulating, and rendering dynamic scenes and simulations in OpenUSD-based workflows across various industries.
-
-   

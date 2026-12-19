@@ -320,6 +320,40 @@ The viewer on this page draws `displayColor` directly and does not evaluate shad
 
 The same pattern feeds textures: a `UsdPrimvarReader_float2` reads the `st` primvar and passes texture coordinates to a `UsdUVTexture` shader.
 
+### Example 5: Override Roughness Through a Material Input
+
+A shot artist needs a rougher paint finish. Give the artist an input on the material so that the internal shader can change without breaking the shot's edit. Read about [UsdShade interface connections](https://openusd.org/release/api/usd_shade_page_front.html#UsdShadeResolvingInterface). Which prim should carry the new value?
+
+```{code-cell}
+:test-tags: [materials-interface]
+
+from pxr import Sdf, Usd, UsdShade
+
+library = Usd.Stage.CreateInMemory()
+paint = UsdShade.Material.Define(library, "/Paint")
+control = paint.CreateInput("roughness", Sdf.ValueTypeNames.Float)
+control.Set(0.25)
+surface = UsdShade.Shader.Define(library, "/Paint/Surface")
+surface.CreateIdAttr("UsdPreviewSurface")
+roughness = surface.CreateInput("roughness", Sdf.ValueTypeNames.Float)
+roughness.ConnectToSource(control)
+paint.CreateSurfaceOutput().ConnectToSource(surface.ConnectableAPI(), "surface")
+
+shot = Usd.Stage.CreateInMemory()
+shot.GetRootLayer().subLayerPaths = [library.GetRootLayer().identifier]
+shot_paint = UsdShade.Material.Get(shot, "/Paint")
+shot_paint.GetInput("roughness").Set(0.75)
+
+consumer = UsdShade.Shader.Get(shot, "/Paint/Surface").GetInput("roughness")
+(producer,) = consumer.GetValueProducingAttributes()
+print("Source:", producer.GetPath(), "Library:", control.Get(), "Shot:", producer.Get())
+assert producer.GetPath() == "/Paint.inputs:roughness"
+assert control.Get() == 0.25 and producer.Get() == 0.75
+assert not shot.GetRootLayer().GetPrimAtPath("/Paint/Surface")
+```
+
+Reading a connected shader input's raw attribute with `Get()` doesn't evaluate the network. `GetValueProducingAttributes()` follows the interface connection to the material control in this example. Inspect `shot.GetRootLayer().ExportToString()` to see the sparse override. Clear the shot's roughness value and predict which value will return.
+
 ## Key Takeaways
 
 OpenUSD separates how a surface looks from the geometry that carries it. A material is a container for a network of shaders, wired together through their inputs and outputs and ending at terminal outputs that a renderer reads. Geometry receives a material through a binding, and bindings flow down the hierarchy, so one binding can dress an entire assembly while individual parts override it. A network can also read primvars from the geometry, so one material can serve prims that differ in color.

@@ -95,6 +95,82 @@
     "proSdfAsset": [
       "OpenUSD · Authored and resolved asset paths",
       "https://openusd.org/release/api/class_sdf_asset_path.html"
+    ],
+    "deliveryLab": [
+      "Exercise · Deliver an editable asset",
+      "data-exchange/asset-validation/portable-delivery.html"
+    ],
+    "modifyPaths": [
+      "OpenUSD · UsdUtilsModifyAssetPaths",
+      "https://openusd.org/25.11/api/dependencies_8h.html"
+    ],
+    "localizeAsset": [
+      "OpenUSD · UsdUtilsLocalizeAsset",
+      "https://openusd.org/25.11/api/localize_asset_8h.html"
+    ],
+    "flattenStack": [
+      "OpenUSD · UsdUtilsFlattenLayerStack",
+      "https://openusd.org/25.11/api/flatten_layer_stack_8h.html"
+    ],
+    "geometryLab": [
+      "Exercise · Convert geometry for glTF",
+      "data-exchange/data-transformation/geometry-conversion.html"
+    ],
+    "normalTransform": [
+      "GPU Gems · Transforming normals",
+      "https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-42-deformers"
+    ],
+    "roundTripFields": [
+      "Round-trip data exchange",
+      "data-exchange/data-transformation/what-is-data-transformation.html#round-trip-data-exchange"
+    ],
+    "retimingLab": [
+      "Exercise · Retime and inspect an animated asset",
+      "beyond-basics/retiming-and-bounds.html"
+    ],
+    "scaleOffsets": [
+      "OpenUSD · Time code scaling and offsets",
+      "https://openusd.org/release/user_guides/time_and_animated_values.html#configuring-timecode-scaling-and-offsets-using-layeroffsets"
+    ],
+    "populationLab": [
+      "Exercise · Find a missing prim",
+      "creating-composition-arcs/inspect-population.html"
+    ],
+    "stageAPI": [
+      "OpenUSD · Population masks and load rules",
+      "https://openusd.org/release/api/class_usd_stage.html"
+    ],
+    "compositionQuery": [
+      "OpenUSD · Query composition arcs",
+      "https://openusd.org/release/api/class_usd_prim_composition_query.html"
+    ],
+    "introducingLayer": [
+      "OpenUSD · GetIntroducingLayer",
+      "https://openusd.org/release/api/class_usd_prim_composition_query_arc.html"
+    ],
+    "resolutionLab": [
+      "Exercise · Trace asset resolution",
+      "beyond-basics/asset-resolution.html"
+    ],
+    "pluginLab": [
+      "Exercise · Diagnose plug-in compatibility",
+      "beyond-basics/asset-resolution.html#diagnose-a-plug-in-that-fails-to-load"
+    ],
+    "arResolver": [
+      "OpenUSD · ArResolver",
+      "https://openusd.org/release/api/class_ar_resolver.html"
+    ],
+    "assetAnchor": [
+      "NVIDIA · Asset structure and anchoring",
+      "https://docs.omniverse.nvidia.com/usd/latest/learn-openusd/independent/asset-structure-principles.html"
+    ],
+    "materialLab": [
+      "Example · Override roughness through a material input",
+      "scene-description-blueprints/materials-shaders.html#example-5-override-roughness-through-a-material-input"
+    ],
+    "interfaceInput": [
+      "OpenUSD · UsdShade interface connections",
+      "https://openusd.org/release/api/usd_shade_page_front.html#UsdShadeResolvingInterface"
     ]
   });
   const checkpoints = {
@@ -921,12 +997,14 @@
           "topic": "layering",
           "title": "Compare three ways to assemble a scene",
           "read": [
+            "populationLab",
             "refpay",
             "workstreams",
-            "pattern"
+            "pattern",
+            "stageAPI"
           ],
-          "task": "Build a cell with a lighting sublayer, two references to one tool, and detailed geometry behind a payload. Open the cell with payload loading disabled, then load the detail.",
-          "success": "The lighting opinions contribute at their authored paths. The tool appears at both reference sites. The detail subtree appears when the payload loads. Identify which mechanism supports each requirement.",
+          "task": "Build a cell with a lighting sublayer, two tool references and detail behind a payload. Compare a population mask, deferred loading and pruning one tool during traversal.",
+          "success": "Locate the lighting opinions and both tool placements. Show which detail prims appear after loading, which lie outside the mask and which can still be queried after pruning.",
           "page": 4
         },
         {
@@ -934,11 +1012,13 @@
           "topic": "offset",
           "title": "Delay one copy of an animation",
           "read": [
+            "retimingLab",
             "offset",
-            "time"
+            "time",
+            "scaleOffsets"
           ],
-          "task": "Use a source with a translation of 0 at time 0 and 8 at time 8. Reference it on two arms, with offset +8 and scale 1 on the second reference.",
-          "success": "At stage time 8 the first arm reads 8 and the delayed arm reads 0. At stage time 16 the delayed arm reads 8. Both references still point to the same animation file.",
+          "task": "Animate translation from 0 at time 0 to 8 at time 8. Reference it twice, delaying the second arm by 8. Then apply scale 2 and offset 4 to a reference with a stored timecode and a double.",
+          "success": "At stage time 8 the original and delayed arms read 8 and 0. At time 16 the delayed arm reads 8. Show how scaling and offset affect sample times and timecode values while the double stays fixed.",
           "page": 4
         },
         {
@@ -984,12 +1064,15 @@
           "topic": "arc-strength",
           "title": "Find a missing layer opinion",
           "read": [
+            "populationLab",
             "muting",
             "stack",
-            "tracing"
+            "tracing",
+            "compositionQuery",
+            "introducingLayer"
           ],
-          "task": "Author a supplier’s new roughness in a weak layer, cover it with a stronger shot opinion, then mute the supplier layer. For each state, identify whether its opinion participates and why its value is hidden.",
-          "success": "The supplier spec appears in the unmuted property stack even while the shot wins. It disappears from the stack when muted. Clearing the shot opinion and unmuting the supplier exposes the new value.",
+          "task": "Reference a tool whose looks sublayer supplies roughness. Override it in the shot. Trace the reference and inspect the property stack before and after muting the looks sublayer.",
+          "success": "Identify the layer and prim that introduce the reference. The supplier spec is present when overridden, absent when muted and visible again after unmuting and clearing the shot opinion.",
           "page": 4
         },
         {
@@ -997,12 +1080,15 @@
           "topic": "layering",
           "title": "Publish a portable asset interface",
           "read": [
+            "deliveryLab",
             "asset",
             "encapsulate",
-            "defaultPrim"
+            "defaultPrim",
+            "localizeAsset",
+            "flattenStack"
           ],
-          "task": "Prepare a tool asset with a nested geometry file and texture for a partner. Set a default prim, collect dependencies, and replace machine-specific paths. Move the delivery to a clean directory with the source tree unavailable.",
-          "success": "A new assembly can reference the delivery without naming a prim. Its geometry and texture resolve from the delivery, and inspecting composition reveals no dependency on the original source tree.",
+          "task": "Publish a tool with a default prim, nested geometry, a texture and two finishes. Compare stage flattening, layer-stack flattening and localization. Move the delivery away from the source tree.",
+          "success": "Reopen all three outputs and test both finishes. Reference the portable product without a prim path and verify that its geometry and texture resolve entirely inside the delivery.",
           "page": 4
         },
         {
@@ -1151,12 +1237,13 @@
           "topic": "register",
           "title": "Build and load a version-matched plug-in",
           "read": [
+            "pluginLab",
             "genSchema",
             "pluginRegistry",
             "buildUSD"
           ],
-          "task": "Pick an installed OpenUSD release and build a small compiled schema plug-in against its headers and libraries. Make its plugInfo available to that release and load it in a fresh process.",
-          "success": "Record the runtime version and build prefix. The matching runtime finds and loads the compiled plug-in, and its schema type can be used to define or annotate a test prim.",
+          "task": "Compare two plug-in builds with the same OpenUSD release and different C++ ABI settings. Build a small schema plug-in against the host’s headers and libraries, register its plugInfo and load it in a fresh process.",
+          "success": "Record the runtime version, build prefix and ABI settings. Verify metadata discovery, library loading and use of the schema on a test prim separately.",
           "page": 6
         },
         {
@@ -1164,6 +1251,7 @@
           "topic": "plugins",
           "title": "Build OpenUSD with a supplied dependency",
           "read": [
+            "pluginLab",
             "buildUSD",
             "tools"
           ],
@@ -1200,8 +1288,10 @@
           "topic": "plugins",
           "title": "Resolve a logical asset path in two contexts",
           "read": [
+            "resolutionLab",
             "resolver",
-            "pluginRegistry"
+            "pluginRegistry",
+            "arResolver"
           ],
           "task": "Register a resolver that maps a logical tool identifier to revision A or B using a resolver context. Give the revisions distinct serial values. Open the same referencing root in separate contexts.",
           "success": "The authored asset identifier is identical in both runs. Resolved paths identify different files and the composed tool serial matches the selected revision in each context.",
@@ -1212,6 +1302,7 @@
           "topic": "register",
           "title": "Round-trip nonstandard fields through a schema",
           "read": [
+            "roundTripFields",
             "genSchema",
             "converter",
             "exportLab"
@@ -1237,11 +1328,13 @@
           "topic": "plugins",
           "title": "Generate a renderable asset in memory",
           "read": [
+            "resolutionLab",
             "resolver",
-            "resolverMemory"
+            "resolverMemory",
+            "arResolver"
           ],
-          "task": "Write an Ar resolver for a virtual identifier ending in .usda. Resolve it to a virtual path and use its asset-opening hook to return an ArInMemoryAsset containing a valid USDA cube. Open that identifier as a stage.",
-          "success": "The stage exposes the generated Cube and a viewer using the resolver renders it. A fresh process can open the identifier with the plug-in registered and no generated geometry file on disk.",
+          "task": "Write an Ar resolver for a virtual identifier ending in .usda. Resolve it to a virtual path and use its asset-opening hook to return an ArInMemoryAsset containing a valid USDA cube. Open that identifier as a stage. Describe the role of the file format after the resolver opens the bytes.",
+          "success": "The stage exposes the generated Cube and a viewer using the resolver renders it. A fresh process can open the identifier with the plug-in registered and no generated geometry file on disk. Identify the component that parses USDA.",
           "page": 6
         },
         {
@@ -1287,11 +1380,13 @@
           "topic": "shader",
           "title": "Assign a preview material for a look review",
           "read": [
+            "materialLab",
             "shading",
-            "preview"
+            "preview",
+            "interfaceInput"
           ],
-          "task": "Give a sphere a UsdShade material with a UsdPreviewSurface shader. Connect its surface output, set a red diffuse color and roughness of 0.2, and bind it. Raise roughness to 0.8 under fixed lighting.",
-          "success": "The sphere remains red in both renders. Under the same view and lighting the highlight broadens or softens. Trace the bound material’s surface output to its UsdPreviewSurface shader.",
+          "task": "Bind a red UsdPreviewSurface material to a sphere. Connect roughness to a material input with a value of 0.2. Override it to 0.8 in a stronger layer and render under identical lighting.",
+          "success": "The sphere stays red and the highlight softens. Trace the bound surface to the shader and roughness to the material input. The stronger layer has no shader spec.",
           "page": 11
         },
         {
@@ -1350,12 +1445,14 @@
           "topic": "roundtrip",
           "title": "Convert a USD part to glTF",
           "read": [
+            "geometryLab",
             "exchange",
             "proGltf",
-            "units"
+            "units",
+            "normalTransform"
           ],
-          "task": "Convert a static, Y-up USD block to glTF. Its longest edge is 200 stage units and metersPerUnit is 0.01. Include a red opaque material. Open the result in a second viewer and inspect the geometry and material.",
-          "success": "The world-space longest edge measures 2 m within 1 mm. The red material is bound to the correct mesh. Record the converter settings and any material approximation.",
+          "task": "Convert a red Y-up block with a 200-unit edge and metersPerUnit of 0.01 to glTF. Repeat with a Z-up mesh, nonuniform scale and a UV seam. Inspect both in a second viewer.",
+          "success": "The first edge measures 2 m within 1 mm. Check the material, up direction, normal perpendicularity and vertex count at the seam. Record converter settings and material approximations.",
           "page": 7
         },
         {
@@ -1363,6 +1460,7 @@
           "topic": "mapping",
           "title": "Write a field-by-field exchange map",
           "read": [
+            "geometryLab",
             "exchange",
             "materials",
             "proGltf"
@@ -1389,9 +1487,11 @@
           "topic": "roundtrip",
           "title": "Run a DCC–USD–DCC geometry test",
           "read": [
+            "populationLab",
             "exchange",
             "validationLab",
-            "proMayaImport"
+            "proMayaImport",
+            "stageAPI"
           ],
           "task": "Build a parent and child mesh in a digital content creation tool. Translate the parent by one meter and assign a material. Script an export, start an empty scene, run the importer, and compare results.",
           "success": "Report the number of meshes, child world position in meters, and bound material before and after. Both positions agree within 1 mm. Identify the first boundary responsible for any mismatch.",
@@ -1402,6 +1502,7 @@
           "topic": "mapping",
           "title": "Preserve a domain-specific field",
           "read": [
+            "roundTripFields",
             "schema",
             "genSchema"
           ],
@@ -1414,6 +1515,7 @@
           "topic": "roundtrip",
           "title": "Make a validator fail on a bad face",
           "read": [
+            "geometryLab",
             "validationLab",
             "proMeshApi"
           ],
@@ -1438,11 +1540,12 @@
           "topic": "roundtrip",
           "title": "Extend an importer to recover attributes",
           "read": [
+            "roundTripFields",
             "proMayaImport",
             "custom"
           ],
-          "task": "In a DCC with an import extension API, add a hook that copies the USD attribute inspection:status from each imported part to a native string field. Import two parts with different status values.",
-          "success": "A fresh import maps both values to the correct native objects, including after a placement is renamed. Use the importer’s prim-to-object map so the match survives name changes.",
+          "task": "In a DCC with an import extension API, add a hook that copies the USD attribute inspection:status from each imported part to a native string field. Import two parts with different status values. Keep an unsupported property authored inside a source variant.",
+          "success": "A fresh import maps both values to the correct native objects, including after a placement is renamed. Use the importer’s prim-to-object map so the match survives name changes. Switch variants and verify the original property spec still has its layer and variant context.",
           "page": 7
         },
         {
@@ -1476,6 +1579,7 @@
           "topic": "mesh",
           "title": "Author one primvar value per face",
           "read": [
+            "geometryLab",
             "primvars",
             "proPrimvarApi"
           ],
@@ -1488,8 +1592,10 @@
           "topic": "types",
           "title": "Choose and verify semantic value types",
           "read": [
+            "retimingLab",
             "sdf",
-            "properties"
+            "properties",
+            "scaleOffsets"
           ],
           "task": "Model a texture filename, a finite operating mode, and an RGB tint on a prim. Author each value, reopen the layer, and print each attribute’s type name alongside its value.",
           "success": "Use asset for the texture path, token for the mode, and color3f for the tint. Explain how these types let downstream readers distinguish asset resolution, identifiers, and color handling.",
@@ -1500,6 +1606,7 @@
           "topic": "types",
           "title": "Store nested custom metadata",
           "read": [
+            "retimingLab",
             "metadata",
             "proObjectData"
           ],
@@ -1525,11 +1632,12 @@
           "topic": "mesh",
           "title": "Diagnose a primvar interpolation defect",
           "read": [
+            "geometryLab",
             "primvars",
             "proPrimvarApi"
           ],
-          "task": "Give a quad four different vertex colors, but deliberately declare constant interpolation. Inspect the rendered result and compare the value count with the expected count for each interpolation mode.",
-          "success": "Identify the mismatch of four colors with a single constant element. After selecting vertex interpolation, the four entries match the four points. Verify the corrected gradient in a renderer that reads displayColor.",
+          "task": "On an indexed quad, give an unindexed displayColor primvar four different colors but declare constant interpolation. Compare the value count with each interpolation mode, then repair it.",
+          "success": "Constant needs one value. Vertex matches the four points. Explain why the face vertex indices are separate from the primvar values and verify the gradient in a renderer that reads displayColor.",
           "page": 8
         },
         {
@@ -1537,6 +1645,7 @@
           "topic": "mesh",
           "title": "Recompute time-sampled local bounds",
           "read": [
+            "retimingLab",
             "bounds",
             "time"
           ],
@@ -1587,9 +1696,12 @@
           "topic": "introspect",
           "title": "Trace a masked time sample",
           "read": [
+            "populationLab",
             "stack",
             "value",
-            "muting"
+            "muting",
+            "compositionQuery",
+            "introducingLayer"
           ],
           "task": "A weak layer animates a float from 2 at time 1 to 8 at time 9. A stronger sublayer supplies only a default of 5. Predict the value at time 9, inspect the property stack, then mute the stronger sublayer.",
           "success": "The composed value changes from 5 to 8. Record the two contributing spec paths, strength order, and whether each authored a default or samples. Unmuting restores 5.",
@@ -1600,11 +1712,14 @@
           "topic": "introspect",
           "title": "Repair a broken relative dependency",
           "read": [
+            "resolutionLab",
             "resolver",
-            "tools"
+            "tools",
+            "arResolver",
+            "assetAnchor"
           ],
-          "task": "A working assembly references ./assets/bracket.usda. Move the assembly layer into a scenes subdirectory while leaving assets in place. Capture the unresolved-reference diagnostic and correct the path relative to the moved layer.",
-          "success": "The failing reference identifies its owning layer. After repathing to ../assets/bracket.usda, reopening the stage in a fresh process restores the bracket even when launched from a different working directory.",
+          "task": "A working assembly references ./assets/bracket.usda. Move the assembly layer into a scenes subdirectory while leaving assets in place. Capture the unresolved-reference diagnostic and correct the path relative to the moved layer. Compare an anchored texture path and a bare search path with a fallback library.",
+          "success": "The failing reference identifies its owning layer. After repathing to ../assets/bracket.usda, reopening the stage in a fresh process restores the bracket even when launched from a different working directory. Record which identifier resolves and which file supplies the bytes.",
           "page": 9
         },
         {
@@ -1637,9 +1752,11 @@
           "topic": null,
           "title": "Distinguish an unloaded mesh from a hidden one",
           "read": [
+            "populationLab",
             "tools",
             "refpay",
-            "proImageable"
+            "proImageable",
+            "stageAPI"
           ],
           "task": "Reproduce two reports of a missing ArmA plate. First open the unedited cell without loading payloads. Then fully load a fresh copy and author invisible on ArmA. Record prim existence, load state and effective visibility for each run. Propose the smallest repair and retest.",
           "success": "In the first run the plate prim is absent until the arm payload loads. In the second the prim exists and inherits invisibility from ArmA. Restoring the ancestor to inherited reveals it. The geometry file and material binding can stay the same in both repairs.",
@@ -1714,8 +1831,10 @@
           "topic": "publish",
           "title": "Pin an asset revision with a resolver context",
           "read": [
+            "resolutionLab",
             "resolver",
-            "asset"
+            "asset",
+            "arResolver"
           ],
           "task": "Configure a custom resolver that maps one logical bracket identifier to v1 in a review context and v2 in a release context. Open the identical assembly separately under both contexts and record the resolved layer paths.",
           "success": "The USDA assembly text stays identical. The review stage exposes the v1 marker and the release stage exposes v2. Reopening with the recorded contexts reproduces both results.",
@@ -1738,11 +1857,13 @@
           "topic": "delivery",
           "title": "Validate portable authored asset paths",
           "read": [
+            "deliveryLab",
             "proSdfAsset",
-            "resolver"
+            "resolver",
+            "modifyPaths"
           ],
-          "task": "Set a delivery rule requiring file dependencies to stay inside the package. Test three authored texture paths: ./maps/base.png, a workstation absolute path, and ../outside.png. Run the check from the layer containing each path.",
-          "success": "The existing packaged texture passes. The absolute path and escaping path each fail with the owning layer and authored identifier. A missing file inside the package gets a distinct resolution error.",
+          "task": "Check ./maps/base.png, an absolute path and ../outside.png against a package boundary from the owning layer. On a copy, use one callback to rewrite a reference and a texture, keep a third path and reopen in a new directory.",
+          "success": "Accept the packaged texture. Report absolute and escaping paths with the layer and identifier. Distinguish a missing file from a policy failure. Verify both moved assets, the untouched third path and the original layer.",
           "page": 10
         },
         {
@@ -1762,6 +1883,7 @@
           "topic": null,
           "title": "Verify a portable publish in a clean location",
           "read": [
+            "deliveryLab",
             "asset",
             "resolver",
             "validationLab"
@@ -1790,4 +1912,3 @@
     }
   }
 })();
-

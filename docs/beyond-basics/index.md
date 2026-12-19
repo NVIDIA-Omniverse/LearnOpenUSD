@@ -42,8 +42,10 @@ primvars
 value-resolution
 value-clips
 spline-animation
+retiming-and-bounds
 custom-properties
 asset-info
+asset-resolution
 edit-targets-layer-muting
 list-editing
 active-inactive-prims

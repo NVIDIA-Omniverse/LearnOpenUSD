@@ -103,9 +103,8 @@ The transform phase consists of one or more optional steps added to better meet 
 
 ## OpenUSD Exchange SDK
 
-[OpenUSD Exchange SDK](https://docs.omniverse.nvidia.com/usd/code-docs/usd-exchange-sdk) helps developers design and develop their own USD I/O solutions that produce consistent and correct USD assets across diverse 3D ecosystems.
+[OpenUSD Exchange SDK](https://docs.omniverse.nvidia.com/usd/code-docs/usd-exchange-sdk/latest/index.html) helps developers design and develop their own USD I/O solutions that produce consistent and correct USD assets across diverse 3D ecosystems.
 
 It provides higher-level convenience functions on top of lower-level USD concepts, so developers can quickly adopt OpenUSD best practices when mapping their native data sources to OpenUSD-legible data models.
 
 All of the concepts covered in this module can be applied to working with OpenUSD Exchange SDK for developing data exchange implementations.
-
