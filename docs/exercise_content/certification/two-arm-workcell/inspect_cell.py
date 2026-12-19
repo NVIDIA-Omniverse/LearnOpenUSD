@@ -16,7 +16,7 @@
 """Print the composed values used in the roadmap's practice scene."""
 from pathlib import Path
 
-from pxr import Usd, UsdGeom, UsdShade
+from pxr import Sdf, Usd, UsdGeom, UsdShade
 
 stage = Usd.Stage.Open(str(Path(__file__).with_name("cell.usda")))
 print("Linear scale (meters per unit):", UsdGeom.GetStageMetersPerUnit(stage))
@@ -30,10 +30,35 @@ plate_path = "/Cell/ArmA/Tool/Plate"
 plate = UsdGeom.Mesh.Get(stage, plate_path)
 if plate:
     material, _ = UsdShade.MaterialBindingAPI(plate).ComputeBoundMaterial()
-    print("Plate points:", len(plate.GetPointsAttr().Get()))
+    points = plate.GetPointsAttr().Get()
+    valid, reason = UsdGeom.Mesh.ValidateTopology(
+        plate.GetFaceVertexIndicesAttr().Get(),
+        plate.GetFaceVertexCountsAttr().Get(),
+        len(points),
+    )
+    print("Plate topology:", "valid" if valid else reason)
+    print("Plate points:", len(points))
     print("Plate extent:", plate.GetExtentAttr().Get())
     print("Bound material:", material.GetPath() if material else "unbound")
 
 unloaded = Usd.Stage.Open(str(Path(__file__).with_name("cell.usda")), Usd.Stage.LoadNone)
 print("ArmA exists before loading:", bool(unloaded.GetPrimAtPath("/Cell/ArmA")))
 print("Plate exists before loading:", bool(unloaded.GetPrimAtPath(plate_path)))
+
+# Replace the one reference on B for this session. The session layer has no
+# filesystem anchor, so resolve the asset against the original cell layer.
+root = stage.GetRootLayer()
+arm_path = Sdf.ComputeAssetPathRelativeToLayer(root, "./arm.usda")
+arm_b = stage.GetPrimAtPath("/Cell/ArmB")
+session = stage.GetSessionLayer()
+with Usd.EditContext(stage, session):
+    replacement = Sdf.Reference(arm_path, layerOffset=Sdf.LayerOffset(offset=6))
+    arm_b.GetReferences().SetReferences([replacement])
+
+angle_b = stage.GetAttributeAtPath("/Cell/ArmB/Tool.xformOp:rotateZ")
+print("ArmB angle at 12 with a six-frame delay:", angle_b.Get(12))
+print("Session changed:", session.dirty, "| Cell layer changed:", root.dirty)
+# Leaving EditContext restores the edit target. The session opinion still
+# composes until we remove it. This fresh session contains only our edit.
+session.Clear()
+print("ArmB angle at 12 after clearing the session:", angle_b.Get(12))

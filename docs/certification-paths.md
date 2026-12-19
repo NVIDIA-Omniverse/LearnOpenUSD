@@ -63,6 +63,10 @@ Go to the exam page
 
 ::::
 
+## Try a new scene
+
+After the guided two-arm workcell, [download the practice files](./_static/certification-exercise-files.zip){.external .download} and open `rail-signal/README.md`. Build a rail yard, diagnose missing geometry and deliver two editable signals. Record your predictions before looking at the checks.
+
 ## Plan your study
 
 Choose an exam to see its domains and their weights, with the Learn OpenUSD lessons and practice checkpoints for each one. Check off topics as you go. Your progress is saved in this browser only.

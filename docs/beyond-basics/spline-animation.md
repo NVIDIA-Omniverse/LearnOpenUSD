@@ -306,6 +306,10 @@ DisplayUSD(offset_scene_path, show_usd_code=True, bake_splines_for_display=True)
 
 The right instance sees source time `t - 24` at global time `t`, so at global frame 24 it is only at the start of its slide. For deeper retiming, {term}`value clips <Value Clips>` remain the heavier-weight option.
 
+## Follow a Time Code Through a Reference
+
+A layer offset changes when a sample appears. It can also change a stored `timecode` value. Compare it with an ordinary double in [Retime and Inspect an Animated Asset](retiming-and-bounds.md) and read [Configuring TimeCode Scaling and Offsets](https://openusd.org/release/user_guides/time_and_animated_values.html#configuring-timecode-scaling-and-offsets-using-layeroffsets).
+
 ## Key Takeaways
 
 1. **Splines complement time samples** on the same attributes: you can author smooth, looping, or extrapolated motion without dense sample lists, where tooling supports spline authoring.

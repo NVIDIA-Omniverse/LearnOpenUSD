@@ -32,6 +32,10 @@ At the same time, provide a transformation pipeline so developers can choose whi
 
 When designing workflows that involve round-trip data exchange (importing and exporting), minimize data transformations. Extensive transformations can complicate the process of accurately reversing changes when reimporting the data, potentially leading to loss of information or inconsistencies.
 
+Suppose a DCC edits a panel's width but cannot represent an inspection property authored inside a variant. Keep the original {term}`property spec <Property Spec>` in its layer and variant. Write a sparse override for the edited width in a separate layer. Copying only the composed inspection value to the root can hide other variants, lose time samples or change the anchor for relative paths.
+
+Try switching variants after reimport. Check the property stack for the original spec path and layer, compare samples and metadata, and confirm that the edit layer contains only the intended change. If a tool cannot retain the source layers, document the loss before round-tripping the asset.
+
 ## Data Transformation Opportunities
 
 ![](../../images/data-exchange/image21.png)

@@ -35,6 +35,7 @@ variant-sets/index
 inherits-specializes/index
 relocates/index
 strength-ordering/index
+inspect-population
 :::
 
 ## Prerequisites
