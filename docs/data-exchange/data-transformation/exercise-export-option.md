@@ -49,7 +49,7 @@ import math
 from enum import Enum
 from pathlib import Path
 
-import assimp_py
+import tinyobjloader
 from pxr import Gf, Sdf, Tf, Usd, UsdGeom, UsdShade
 
 logger = logging.getLogger("obj2usd")
@@ -67,44 +67,48 @@ class UpAxis(Enum):
 
 def extract(input_file: Path, output_file: Path) -> Usd.Stage:
     logger.info("Executing extraction phase...")
-    process_flags = 0
-    # Load the obj using Assimp 
-    scene = assimp_py.ImportFile(str(input_file), process_flags)
+    # Load the obj using tinyobjloader
+    scene = tinyobjloader.load(str(input_file), triangulate=False)
     # Define the stage where the output will go 
     stage: Usd.Stage = Usd.Stage.CreateNew(str(output_file))
     UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
     # Assume linear units as meters.
     UsdGeom.SetStageMetersPerUnit(stage, UsdGeom.LinearUnits.meters)
 
-    for mesh in scene.meshes:
+    vertices = scene.attrib.vertices.tolist()
+    normals = scene.attrib.normals.tolist()
+
+    for shape in scene.shapes:
+        mesh = shape.mesh
         # Replace any invalid characters with underscores.
-        sanitized_mesh_name = Tf.MakeValidIdentifier(mesh.name)
+        sanitized_mesh_name = Tf.MakeValidIdentifier(shape.name)
         usd_mesh = UsdGeom.Mesh.Define(stage, f"/{sanitized_mesh_name}")
-        # You can use the Vt APIs here instead of Python lists.
-        # Especially keep this in mind for C++ implementations.
-        face_vertex_counts = []
-        face_vertex_indices = []
-        for indices in mesh.indices:
-            # Convert the indices to a flat list
-            face_vertex_indices.extend(indices)
-            # Append the number of vertices for each face
-            face_vertex_counts.append(len(indices))
-        
-        usd_mesh.CreatePointsAttr(mesh.vertices)
-        usd_mesh.CreateFaceVertexCountsAttr().Set(face_vertex_counts)
-        usd_mesh.CreateFaceVertexIndicesAttr().Set(face_vertex_indices)
+        # OBJ indexes one global vertex list. Keep only the points used by
+        # this mesh and renumber its indices to match.
+        global_indices = [int(i) for i in mesh.vertex_indices]
+        used_indices = sorted(set(global_indices))
+        local_index = {index: i for i, index in enumerate(used_indices)}
+
+        usd_mesh.CreatePointsAttr([tuple(vertices[i]) for i in used_indices])
+        usd_mesh.CreateFaceVertexCountsAttr().Set([int(count) for count in mesh.num_face_vertices])
+        usd_mesh.CreateFaceVertexIndicesAttr().Set([local_index[i] for i in global_indices])
         # Treat the mesh as a polygonal mesh and not a subdivision surface.
         # Respect the normals or lack of normals from OBJ.
         usd_mesh.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
-        if mesh.normals:
-            usd_mesh.CreateNormalsAttr(mesh.normals)
+        normal_indices = [int(i) for i in mesh.normal_indices]
+        # An index of -1 means that the face vertex has no normal.
+        if normal_indices and -1 not in normal_indices:
+            usd_mesh.CreateNormalsAttr([tuple(normals[i]) for i in normal_indices])
+            # OBJ stores one normal per face vertex.
+            usd_mesh.SetNormalsInterpolation(UsdGeom.Tokens.faceVarying)
         
         # Get the mesh's material by index
-        # scene.materials is a dictionary consisting of assimp material properties
-        mtl = scene.materials[mesh.material_index]
-        if not mtl:
+        # scene.materials is a list of tinyobjloader materials
+        material_id = int(mesh.material_ids[0]) if len(mesh.material_ids) else -1
+        if material_id < 0:
             continue
-        sanitized_mat_name = Tf.MakeValidIdentifier(mtl["NAME"])
+        mtl = scene.materials[material_id]
+        sanitized_mat_name = Tf.MakeValidIdentifier(mtl.name)
         material_path = Sdf.Path(f"/{sanitized_mat_name}")
         # Create the material prim
         material: UsdShade.Material = UsdShade.Material.Define(stage, material_path)
@@ -114,11 +118,11 @@ def extract(input_file: Path, output_file: Path) -> Usd.Stage:
         # Connect shader surface output as an output for the material graph.
         material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), UsdShade.Tokens.surface)
         # Get colors
-        diffuse_color = mtl["COLOR_DIFFUSE"]
-        emissive_color = mtl["COLOR_EMISSIVE"]
-        specular_color = mtl["COLOR_SPECULAR"]
+        diffuse_color = mtl.diffuse
+        emissive_color = mtl.emission
+        specular_color = mtl.specular
         # Convert specular shininess to roughness.
-        roughness = 1 - math.sqrt(mtl["SHININESS"] / 1000.0)
+        roughness = 1 - math.sqrt(mtl.shininess / 1000.0)
 
         shader.CreateInput("useSpecularWorkflow", Sdf.ValueTypeNames.Int).Set(1)
         shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(diffuse_color))

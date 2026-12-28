@@ -870,6 +870,7 @@ dependencies = [
     { name = "sphinx-design" },
     { name = "sphinx-tippy" },
     { name = "sphinxcontrib-doxylink" },
+    { name = "tinyobjloader" },
     { name = "tornado" },
     { name = "types-usd" },
     { name = "usd-core" },
@@ -894,6 +895,7 @@ requires-dist = [
     { name = "sphinx-design", specifier = ">=0.6.1" },
     { name = "sphinx-tippy", specifier = ">=0.4.3" },
     { name = "sphinxcontrib-doxylink", specifier = ">=1.13.0" },
+    { name = "tinyobjloader", specifier = ">=2.0.1" },
     { name = "tornado", specifier = "==6.5.0" },
     { name = "types-usd", specifier = ">=24.5.2" },
     { name = "usd-core", specifier = ">=25.5" },
@@ -1833,6 +1835,30 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/7a/fd/7a5ee21fd08ff70d3d33a5781c255cbe779659bd03278feb98b19ee550f4/tinycss2-1.4.0.tar.gz", hash = "sha256:10c0972f6fc0fbee87c3edb76549357415e94548c1ae10ebccdea16fb404a9b7", size = 87085, upload-time = "2024-10-24T14:58:29.895Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e6/34/ebdc18bae6aa14fbee1a08b63c015c72b64868ff7dae68808ab500c492e2/tinycss2-1.4.0-py3-none-any.whl", hash = "sha256:3a49cf47b7675da0b15d0c6e1df8df4ebd96e9394bb905a5775adb0d884c5289", size = 26610, upload-time = "2024-10-24T14:58:28.029Z" },
+]
+
+[[package]]
+name = "tinyobjloader"
+version = "2.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/97/bc51c0f1c3db27d10277ced105337503d2f3962c5b4c3973f28e88710bd4/tinyobjloader-2.0.1.tar.gz", hash = "sha256:34be4e59b181611499d6d89e7ee232e79ed6e4276ff030ef5f56539c247b4bab", size = 148409, upload-time = "2026-12-05T22:01:02.735Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/eb/2316cc16a1dc591d15e76a2d64ba8821bfece0914447afff9ee0ae015595/tinyobjloader-2.0.1-cp311-abi3-macosx_10_9_x86_64.whl", hash = "sha256:4a88be7cf75a327e0048f5efbf4d3a05e27b015a98de26185afd4c2cd38f6e91", size = 184079, upload-time = "2026-12-05T22:00:41.753Z" },
+    { url = "https://files.pythonhosted.org/packages/22/e4/f44f810f5da6a4082b7fe4cdbe3bc1083075425804b715f3b8b0630f5745/tinyobjloader-2.0.1-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:4bf5f9112bcd6ac4d62a0f7485624ae17ce51cc78af19abfc00d1a738dd8106a", size = 162458, upload-time = "2026-12-05T22:00:43.101Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/c3/aa47d7e9b7b4ed6979be030dd79cfc03540252736b7da2f212bcf1de3fda/tinyobjloader-2.0.1-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c18cd0d803020e615bebb997ec8ad4b0b62eb78dc44375982e0d154a580adc40", size = 608506, upload-time = "2026-12-05T22:00:44.571Z" },
+    { url = "https://files.pythonhosted.org/packages/b8/c8/4e0ce1dc400aa813388015ce694f7f141a9baae1bf52e753b3107cda3bd1/tinyobjloader-2.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7520aa19691106aee9f83c10f74d366364574cf7fccf48b7a73be9c4b8f62aa3", size = 606219, upload-time = "2026-12-05T22:00:46.097Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/99/6b0a0d492377199683d401f4948d6809af4f9912e8ec494044fbe7403ab6/tinyobjloader-2.0.1-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:c642ac58ffcee467decaacf299c72a5e1a0704740e21a2f9abb6f1c83fc2660a", size = 590974, upload-time = "2026-12-05T22:00:47.254Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/6f/de2f512982c48bf5cf829b82c1790a90e6ec1caabf5931c2fffff8cb0498/tinyobjloader-2.0.1-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:114ffe476e8b1456ddd8407460433b2a5845df9525c6f119f0e61e9f8941845b", size = 591641, upload-time = "2026-12-05T22:00:48.597Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/02/351316229aa944a23bfd4401a813c1e40d4d6c02665fc23f767ddeec7cb7/tinyobjloader-2.0.1-cp311-abi3-win_amd64.whl", hash = "sha256:cd61e91ebb4f059c18d1ddb2a67016b4a13bc426804d2ca98e7da5ecc5aa4f25", size = 168977, upload-time = "2026-12-05T22:00:50.022Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/0a/c7f45552c1ad683c02a9274d499fac67ae9745bcfc331741883de1a9d56e/tinyobjloader-2.0.1-cp311-abi3-win_arm64.whl", hash = "sha256:0d4c767fbe6c004385200500474868f77bf7ba993f01bee9bff78f31961b3fcd", size = 145858, upload-time = "2026-12-05T22:00:51.139Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/55/e59ea5f533b0415a747f7aed63af53debb99e07d11f6043a6547830bacff/tinyobjloader-2.0.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:55438021a72dc3068ac089998b9d097e42eaca7f9b94462ce7380bcd94f7dc71", size = 188294, upload-time = "2026-12-05T22:00:52.224Z" },
+    { url = "https://files.pythonhosted.org/packages/98/27/e6b9486e471e89d70c218efeb764dd1b7b7cdaba59bec1774fd182029097/tinyobjloader-2.0.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:f73d26d8dd4d4a1106cb7b5a264f34778593632d236cb121c3bfb7633a7dc3d8", size = 165350, upload-time = "2026-12-05T22:00:53.33Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/e9/9858629d3864e1209edd4e1cbd25fe89ea4f22a9ce5bbb5df932c67243fe/tinyobjloader-2.0.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:12edc06c2d8a881e2c7e59c0c992370db14f3fe7416657492f4c48e520010b15", size = 609889, upload-time = "2026-12-05T22:00:54.512Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/50/540594d80945f77ee2e84eac84d29416e7e6061ef246c8aa04d36ac1e2ba/tinyobjloader-2.0.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:791457c5bb589499cdb6c4da7f5d05a56832fe9818278555e15ba8f143c528fe", size = 606203, upload-time = "2026-12-05T22:00:56.195Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/56/931c8069370614a841273cf3ea26c5c8d2bdd6eb33ea0b0c60b4c3f8eba3/tinyobjloader-2.0.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:ca8e8671593e078c8c57028eb2f6d94beede901b70ed1f8646ffdad1645ac3d1", size = 592718, upload-time = "2026-12-05T22:00:57.644Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/f3/35c87f94e2f1447cf9ee42350e437869e07aa688428728c173031c7dd561/tinyobjloader-2.0.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:66ef4fe305724b2c43b9b8ddcceb63653307976fa83555fca17efcbc3db1357a", size = 592212, upload-time = "2026-12-05T22:00:59.376Z" },
+    { url = "https://files.pythonhosted.org/packages/43/cb/bfe0fbc4519b0119f708f3f6117384898207e90f410c88be90947cf5bb7a/tinyobjloader-2.0.1-cp314-cp314t-win_amd64.whl", hash = "sha256:bebdf0f27e4377e38fb5787900a7fafbb8aeddc6fba144e317587b537fce4361", size = 175933, upload-time = "2026-12-05T22:01:00.625Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/0c/74b770c472aa8b2a5dab291c218602a60475b6a96913f73cda9bbc9172c0/tinyobjloader-2.0.1-cp314-cp314t-win_arm64.whl", hash = "sha256:15c9c3b150d133778a6c2051cfe6f6e92e45c7fd57efe7ead1b73125f7d839b1", size = 151583, upload-time = "2026-12-05T22:01:01.702Z" },
 ]
 
 [[package]]

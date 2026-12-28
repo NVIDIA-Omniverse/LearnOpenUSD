@@ -89,6 +89,7 @@ sphinxcontrib-serializinghtml==2.0.0
 sqlalchemy==2.0.40
 stack-data==0.6.3
 tabulate==0.9.0
+tinyobjloader==2.0.1
 tornado==6.5
 traitlets==5.14.3
 types-usd==24.5.2

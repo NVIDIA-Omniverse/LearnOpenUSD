@@ -159,40 +159,32 @@ If successful, it will print out the current USD version.
 
 Now you can use `usd-core` libraries inside your virtual environment. 
 
-## Installing Assimp
+## Installing tinyobjloader
 
 1. Make sure to activate and run the Python virtual environment. If you’re continuing from the previous section, this should already be complete.  
-2. With the environment running, run the following command to install `assimp`.
+2. With the environment running, run the following command to install `tinyobjloader`.
 
 Windows:
 ```powershell
-pip install assimp-py==1.0.8
+pip install tinyobjloader
 ```
 Linux/macOS:
 ```sh
-pip install assimp-py==1.0.8
+pip install tinyobjloader
 ```
 
-```{attention}
-Ensure you are installing assimp-py version **1.0.8** and not a newer version.
-```
-
-![](./images/usdview-install-instructions/usdview-image6.png)
-
-3. To check if `Assimp` has installed properly we can run the following command in the virtual environment 
+3. To check if `tinyobjloader` has installed properly we can run the following command in the virtual environment 
 
 Windows:
 ```powershell
-python -c "import assimp_py"
+python -c "import tinyobjloader"
 ```
 Linux/macOS:
 ```sh
-python -c "import assimp_py"
+python -c "import tinyobjloader"
 ```
 
-![](./images/usdview-install-instructions/usdview-image8.png)
-
-If you received: `ModuleNotFoundError: No module named 'assimp_py'` then Assimp did not install properly. Otherwise, you are good to go.
+If you received: `ModuleNotFoundError: No module named 'tinyobjloader'` then `tinyobjloader` did not install properly. Otherwise, you are good to go.
 
 Congratulations, you have everything you need installed to complete the Learn OpenUSD modules with usdview. 
 
