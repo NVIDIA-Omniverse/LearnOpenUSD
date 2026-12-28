@@ -62,6 +62,8 @@ if normal_indices and -1 not in normal_indices:
     usd_mesh.SetNormalsInterpolation(UsdGeom.Tokens.faceVarying)
 ```
 
+A cube has eight points, and three faces meet at each point. To keep the edges sharp, each of those faces needs its own normal at the shared point. With `faceVarying` interpolation, USD reads one normal per face corner in the order of `faceVertexIndices`. Our six quads therefore use 24 normal entries while sharing the same eight points.
+
 It’s worth noting here that we’re setting the attribute values in two different ways:
 
 - The points attribute is set by passing a default value in the `CreatePointsAttr()`.

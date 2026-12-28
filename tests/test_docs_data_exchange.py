@@ -27,13 +27,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_EXCHANGE_ASSETS = REPO_ROOT / "docs" / "exercise_content" / "data_exchange"
 
-LESSONS = [
-    pytest.param(
-        "docs/data-exchange/data-extraction/exercise-extracting-geometry.md",
-        False,
-        False,
-        id="extracting-geometry",
-    ),
+MATERIAL_LESSONS = [
     pytest.param(
         "docs/data-exchange/data-extraction/exercise-extracting-materials.md",
         True,
@@ -60,7 +54,22 @@ LESSONS = [
     ),
 ]
 
+LESSONS = [
+    pytest.param(
+        "docs/data-exchange/data-extraction/exercise-extracting-geometry.md",
+        False,
+        False,
+        id="extracting-geometry",
+    ),
+    *MATERIAL_LESSONS,
+]
+
 EXPECTED_FACES = {"Cube": 6, "Sphere": 512, "Cone": 33}
+EXPECTED_MATERIALS = {
+    "Cube": ("Material_001", (0.001456, 0.0, 0.800149), 0.08),
+    "Sphere": ("Material_003", (0.800007, 0.003168, 0.004181), 0.0),
+    "Cone": ("Material_002", (0.800133, 0.725402, 0.001204), 1.0),
+}
 EXPECTED_POINTS = {"Cube": 8, "Sphere": 482, "Cone": 33}
 
 
@@ -78,6 +87,8 @@ def _run_lesson_script(
     lesson_relpath: str,
     obj_path: Path,
     extra_args: list[str] | None = None,
+    *,
+    expected_warning: str | None = None,
 ) -> Path:
     script_path = tmp_path / "obj2usd.py"
     script_path.write_text(
@@ -92,6 +103,8 @@ def _run_lesson_script(
         f"{lesson_relpath} failed (exit {result.returncode}):\n"
         f"{result.stderr or result.stdout}"
     )
+    if expected_warning:
+        assert expected_warning in result.stderr
     return output_path
 
 
@@ -109,7 +122,6 @@ def test_obj2usd_lesson_scripts(
     assert stage is not None
 
     prefix = "/World" if has_world else ""
-    bound_materials = 0
     for mesh_name, expected_faces in EXPECTED_FACES.items():
         prim = stage.GetPrimAtPath(f"{prefix}/{mesh_name}")
         assert prim.IsValid(), f"Missing mesh prim {prefix}/{mesh_name}"
@@ -129,23 +141,46 @@ def test_obj2usd_lesson_scripts(
 
         if has_materials:
             binding = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()[0]
-            assert binding.GetPrim().IsValid(), f"Missing material binding on {mesh_name}"
-            bound_materials += 1
+            assert binding.GetPrim().IsValid(), (
+                f"Missing material binding on {mesh_name}"
+            )
+            name, color, roughness = EXPECTED_MATERIALS[mesh_name]
+            assert binding.GetPrim().GetName() == name
+            shader = binding.ComputeSurfaceSource()[0]
+            assert tuple(shader.GetInput("diffuseColor").Get()) == pytest.approx(color)
+            assert shader.GetInput("roughness").Get() == pytest.approx(roughness)
 
-    if has_materials:
-        assert bound_materials == 3
+
+@pytest.mark.parametrize("lesson_relpath,has_materials,has_world", MATERIAL_LESSONS)
+def test_obj2usd_multiple_materials(
+    tmp_path: Path, lesson_relpath: str, has_materials: bool, has_world: bool
+) -> None:
+    """Warn and use the first face's material for the entire mesh."""
+    obj_path = tmp_path / "split.obj"
+    shutil.copy2(DATA_EXCHANGE_ASSETS / "shapes.mtl", tmp_path / "shapes.mtl")
+    obj_path.write_text(
+        "mtllib shapes.mtl\no Quad\n"
+        "v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\n"
+        "usemtl Material.003\nf 1 2 3\nusemtl Material.001\nf 1 3 4\n",
+        encoding="utf-8",
+    )
+    output = _run_lesson_script(
+        tmp_path,
+        lesson_relpath,
+        obj_path,
+        expected_warning="Quad uses multiple materials",
+    )
+    stage = Usd.Stage.Open(str(output))
+    prim = stage.GetPrimAtPath("/World/Quad" if has_world else "/Quad")
+    binding = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()[0]
+    assert binding.GetPrim().GetName() == "Material_003"
 
 
 def test_obj2usd_mesh_without_normals_or_material(tmp_path: Path) -> None:
     """A minimal OBJ without normals or materials converts without error."""
     obj_path = tmp_path / "bare_quad.obj"
     obj_path.write_text(
-        "o Quad\n"
-        "v 0 0 0\n"
-        "v 1 0 0\n"
-        "v 1 1 0\n"
-        "v 0 1 0\n"
-        "f 1 2 3 4\n",
+        "o Quad\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\n",
         encoding="utf-8",
     )
     output_path = _run_lesson_script(
@@ -160,3 +195,4 @@ def test_obj2usd_mesh_without_normals_or_material(tmp_path: Path) -> None:
     assert list(mesh.GetFaceVertexCountsAttr().Get()) == [4]
     assert len(mesh.GetPointsAttr().Get()) == 4
     assert mesh.GetNormalsAttr().Get() is None
+    assert not UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial()[0]

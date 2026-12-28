@@ -10,11 +10,15 @@ from pxr import Gf, Sdf, Tf, Usd, UsdGeom, UsdShade
 
 Here we'll sanitize the material identifiers as we did with the meshes. Then we'll set up the initial shaders.
 
-2. Let’s get each material from the mesh. Add the following code to get the material and check if it exists before creating the identifier. This will slot underneath where we defined our `if normal_indices` block, inside the `for shape in scene.shapes:` loop.
+Each mesh in `shapes.obj` uses one material. OBJ files can assign a different material to each face, so `mesh.material_ids` contains one entry per face. For this exercise, we use the first face’s assignment for the entire mesh. If the assignments differ, we log a warning. If the first face has no material, we leave the mesh unbound.
+
+2. Let’s get the first face’s material. Add the following code to get the material and check if it exists before creating the identifier. This will slot underneath where we defined our `if normal_indices` block, inside the `for shape in scene.shapes:` loop.
 
 ```py
 # Get the mesh's material by index
 # scene.materials is a list of tinyobjloader materials
+if len(set(mesh.material_ids)) > 1:
+    logger.warning("%s uses multiple materials. Only the first face's assignment applies to the mesh.", shape.name)
 material_id = int(mesh.material_ids[0]) if len(mesh.material_ids) else -1
 if material_id < 0:
     continue
@@ -171,6 +175,8 @@ def extract(input_file: Path, output_file: Path) -> Usd.Stage:
         
         # Get the mesh's material by index
         # scene.materials is a list of tinyobjloader materials
+        if len(set(mesh.material_ids)) > 1:
+            logger.warning("%s uses multiple materials. Only the first face's assignment applies to the mesh.", shape.name)
         material_id = int(mesh.material_ids[0]) if len(mesh.material_ids) else -1
         if material_id < 0:
             continue

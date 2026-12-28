@@ -112,6 +112,8 @@ def extract(input_file: Path, output_file: Path) -> Usd.Stage:
         
         # Get the mesh's material by index
         # scene.materials is a list of tinyobjloader materials
+        if len(set(mesh.material_ids)) > 1:
+            logger.warning("%s uses multiple materials. Only the first face's assignment applies to the mesh.", shape.name)
         material_id = int(mesh.material_ids[0]) if len(mesh.material_ids) else -1
         if material_id < 0:
             continue

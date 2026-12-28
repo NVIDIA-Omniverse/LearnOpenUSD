@@ -166,11 +166,11 @@ Now you can use `usd-core` libraries inside your virtual environment.
 
 Windows:
 ```powershell
-pip install tinyobjloader
+pip install "tinyobjloader>=2.0.1"
 ```
 Linux/macOS:
 ```sh
-pip install tinyobjloader
+pip install "tinyobjloader>=2.0.1"
 ```
 
 3. To check if `tinyobjloader` has installed properly we can run the following command in the virtual environment 
