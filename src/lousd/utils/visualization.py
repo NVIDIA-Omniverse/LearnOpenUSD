@@ -29,6 +29,12 @@ from pxr import Gf, Usd, UsdGeom, UsdLux, Vt
 
 log = logging.getLogger(__name__)
 
+# Lower <model-viewer> exposure when USD punctual lights are exported, since
+# usd2gltf forwards USD intensities directly (e.g., 120 lux / 50000 cd) while
+# model-viewer defaults to exposure=1; this also dims the environment light
+# without altering USD light intensities.
+_USD_LIGHTS_VIEWER_EXPOSURE = "0.02"
+
 
 def _get_highlightjs_imports() -> str:
     """
@@ -333,9 +339,9 @@ def BakeSplineAttributesToTimeSamples(
     )
 
 
-def CovertFile(usd_filename):
+def CovertFile(usd_filename, show_usd_lights: bool = False):
     input_file_path = usd_filename
-    flattened_file_path = FlattenFile(usd_filename)
+    flattened_file_path = FlattenFile(usd_filename, show_usd_lights=show_usd_lights)
     usd_extension = input_file_path.split(".")[-1]
     output_file_path = input_file_path.replace(usd_extension, "glb")
 
@@ -393,7 +399,7 @@ def DisplaySingleUSD(
                 baked_path,
             )
 
-    new_usd_filename = CovertFile(glb_source_usd)
+    new_usd_filename = CovertFile(glb_source_usd, show_usd_lights=show_usd_lights)
 
     log.debug(msg=f'Displaying single USD file "{usd_filename}", with width={width},height={height},disable_scrollwheel_zoom={disable_scrollwheel_zoom},unique_viewer_id="{unique_viewer_id},show_usd_code={show_usd_code},show_usd_lights={show_usd_lights}".')
 
@@ -468,7 +474,7 @@ ${highlightjs_imports}
 
 <div class="container-usd-render">
     <div id="${model_viewer_uuid}-wrapper" class="visualization-column">
-        <model-viewer id="${model_viewer_uuid}" src="${usd_file}" autoplay ar shadow-intensity="1" tone-mapping="aces" camera-controls touch-action="pan-y" ${zoom_attr}>
+        <model-viewer id="${model_viewer_uuid}" src="${usd_file}" autoplay ar shadow-intensity="1" tone-mapping="aces" camera-controls touch-action="pan-y" ${zoom_attr}${exposure_attr}>
             <div class="loading-annotation">
                 <div class="message">Loading your model...</div>
                 <div class="asset-id">${usd_file_id}</div>
@@ -568,6 +574,7 @@ ${highlightjs_imports}
         viewer_width=width if isinstance(width, str) else f"{width}px",
         viewer_height=height,
         zoom_attr="disable-zoom" if disable_scrollwheel_zoom else "",
+        exposure_attr=f' exposure="{_USD_LIGHTS_VIEWER_EXPOSURE}"' if show_usd_lights else "",
         nb_items="2" if show_usd_code else "1",
         highlightjs_imports=highlightjs_imports,
         templated_code_output_html=_render_html_code_visualizer(usd_filename=usd_filename, viewer_id=unique_viewer_id) if show_usd_code else "",
@@ -618,7 +625,7 @@ def DisplayUSD(
     item_template = Template("""
 <div class="col">
     <div class="wrapper" style="width: 500px; height: 500px">
-        <model-viewer id="${model_viewer_uuid}" src="${usd_file}" ar shadow-intensity="1" tone-mapping="aces" camera-controls touch-action="pan-y" ${zoom_attr}>
+        <model-viewer id="${model_viewer_uuid}" src="${usd_file}" ar shadow-intensity="1" tone-mapping="aces" camera-controls touch-action="pan-y" ${zoom_attr}${exposure_attr}>
             <div class="loading-annotation">
                 <div class="message">Loading your model...</div>
                 <div class="asset-id">${usd_file_name}</div>
@@ -653,13 +660,14 @@ def DisplayUSD(
     for usd_filename in usd_filenames:
         unique_viewer_id = str(uuid4())
 
-        new_usd_filename = CovertFile(usd_filename)
+        new_usd_filename = CovertFile(usd_filename, show_usd_lights=show_usd_lights)
 
         templated_item = item_template.substitute(
             usd_file=new_usd_filename,
             usd_file_name=usd_filename,
             model_viewer_uuid=f"model-viewer-{unique_viewer_id}",
             zoom_attr="disable-zoom" if disable_scrollwheel_zoom else "",
+            exposure_attr=f' exposure="{_USD_LIGHTS_VIEWER_EXPOSURE}"' if show_usd_lights else "",
         )
         templated_items.append(templated_item)
 
@@ -794,7 +802,7 @@ def _convert_cube(prim: Usd.Prim) -> None:
         [0, 1, 3, 2, 2, 3, 5, 4, 4, 5, 7, 6, 6, 7, 1, 0, 1, 7, 5, 3, 6, 0, 2, 4]
     )
     prim.GetAttribute("normals").Set(
-        [(0, -0, 1), (0, -0, 1), (0, -0, 1), (0, -0, 1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (-1, -0, 0), (-1, -0, 0), (-1, -0, 0), (-1, -0, 0), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (1, -0, 0), (1, -0, 0), (1, -0, 0), (1, -0, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0)]
+        [(0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 0, 1), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, 0, -1), (0, -1, 0), (0, -1, 0), (0, -1, 0), (0, -1, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0), (-1, 0, 0)]
     )
     prim.GetAttribute("points").Set(
         [(-p, -p, p), (p, -p, p), (-p, p, p), (p, p, p), (-p, p, -p), (p, p, -p), (-p, -p, -p), (p, -p, -p)]

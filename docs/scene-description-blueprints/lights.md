@@ -161,7 +161,7 @@ sphere_light_xform_api.SetTranslate((5.0, 10.0, 0.0))
 stage.Save()
 ```
 ```{note}
-The lights will not show up in the scene visually but it is displayed in the hierarchy.
+With `show_usd_lights=True`, the red distant light illuminates the front face of the cube and the blue sphere light illuminates the top and right faces. Because `usd2gltf` exports USD light intensities directly, the web viewer lowers its exposure (`exposure="0.02"`) to avoid overexposure without modifying the USD light values.
 ```
 ```{code-cell}
 :tags: [remove-input]
