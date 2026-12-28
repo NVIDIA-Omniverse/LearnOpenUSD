@@ -47,6 +47,15 @@ sudo apt-get install libxkbcommon-x11-0 libxcb-xinerama0 libxcb-image0 libxcb-sh
 
 In this example, we are using PowerShell on Windows for our default terminal.
 
+````{note}
+**Linux:** The OpenUSD 25.08 Linux ZIP can extract without execute permissions. Run these commands from `usd_root/` before launching usdview to avoid `Permission denied` errors.
+
+```sh
+chmod u+x python/python python/python3 python/bin/python3 python/bin/python3.12
+chmod u+x scripts/*.sh bin/usdview bin/usdchecker
+```
+````
+
 9. In the terminal, type the following command:  
 
 Windows:
