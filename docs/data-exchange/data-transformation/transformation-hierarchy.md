@@ -245,7 +245,7 @@ Windows:
 ```
 Linux:
 ```sh
-./scripts/usdchecker.sh ./data_exchange/shapes.usda
+env PYTHONHOME="$PWD/python" ./scripts/usdchecker.sh ./data_exchange/shapes.usda
 ```
 
 Congratulations! No more errors reported. You've now created a fully compliant OpenUSD asset.

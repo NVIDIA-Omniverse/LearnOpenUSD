@@ -21,8 +21,10 @@ Windows:
 ```
 Linux:
 ```sh
-./scripts/usdchecker.sh ./data_exchange/shapes.usda
+env PYTHONHOME="$PWD/python" ./scripts/usdchecker.sh ./data_exchange/shapes.usda
 ```
+
+On Linux, run this command from `usd_root/`. Setting `PYTHONHOME` for this command only lets usdchecker find the bundled Python standard library (including `encodings`) without changing your virtual environment.
 
 usdchecker reports three errors for our asset, all related to stage metadata:
 
@@ -206,7 +208,7 @@ Windows:
 ```
 Linux:
 ```sh
-./scripts/usdchecker.sh ./data_exchange/shapes.usda
+env PYTHONHOME="$PWD/python" ./scripts/usdchecker.sh ./data_exchange/shapes.usda
 ```
 
 We are down to one error.

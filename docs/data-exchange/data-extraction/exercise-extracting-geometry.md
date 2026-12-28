@@ -208,6 +208,10 @@ Linux:
 ./scripts/usdview.sh ./data_exchange/shapes.usda
 ```
 
-You should now see the three shapes in the viewport. Notice that the artistic intent for the normals is preserved. The sphere has smooth normals, but the cone is faceted.
+```{tip}
+If the sphere hides the cube, hold **Alt** and drag with the **left mouse button** in the usdview viewport to orbit the camera until you can see all three shapes.
+```
+
+Notice how the converter preserved the normals. The sphere looks smooth, while the cone is faceted.
 
 ![](../../images/data-exchange/image16.png)
