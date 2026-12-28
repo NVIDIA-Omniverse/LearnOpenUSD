@@ -15,7 +15,7 @@ import math
 from enum import Enum
 from pathlib import Path
 
-import assimp_py
+import tinyobjloader
 from pxr import Usd, UsdGeom
 
 logger = logging.getLogger("obj2usd")
@@ -65,7 +65,7 @@ if __name__ == "__main__":
 
 ```
 
-At the top of the file, the import statements provide some interesting information. We’ll use Assimp (Open Asset Import Library), an open source file format conversion library, to parse OBJ files for us. We’re also importing the USD Python API for USD authoring.
+At the top of the file, the import statements provide some interesting information. We’ll use `tinyobjloader`, a lightweight open source OBJ loader, to parse OBJ files for us. We’re also importing the USD Python API for USD authoring.
 
 The `if __name__ == "__main__":` section towards the bottom of the file is the entry point for the `obj2usd` script. Note that the script processes a few command line arguments:
 
@@ -99,16 +99,15 @@ Here we’re calling two functions, `extract()` and `transform(),` which we will
 ```py
 def extract(input_file: Path, output_file: Path) -> Usd.Stage:
     logger.info("Executing extraction phase...")
-    process_flags = 0
-    # Load the obj using Assimp 
-    scene = assimp_py.ImportFile(str(input_file), process_flags)
+    # Load the obj using tinyobjloader
+    scene = tinyobjloader.load(str(input_file), triangulate=False)
     # Define the stage where the output will go 
     stage: Usd.Stage = Usd.Stage.CreateNew(str(output_file))
 
     return stage
 ```
 
-You’ll notice that we are not parsing through the scene data we got from Assimp. In the next module, we’ll go over how we can extract the geometry from our `.obj` file.
+You’ll notice that we are not parsing through the scene data we got from `tinyobjloader`. In the next module, we’ll go over how we can extract the geometry from our `.obj` file.
 
 The last piece of our two-phase approach is defining the transformation.
 
@@ -143,7 +142,7 @@ import math
 from enum import Enum
 from pathlib import Path
 
-import assimp_py
+import tinyobjloader
 from pxr import Usd, UsdGeom
 
 logger = logging.getLogger("obj2usd")
@@ -161,9 +160,8 @@ class UpAxis(Enum):
 
 def extract(input_file: Path, output_file: Path) -> Usd.Stage:
     logger.info("Executing extraction phase...")
-    process_flags = 0
-    # Load the obj using Assimp 
-    scene = assimp_py.ImportFile(str(input_file), process_flags)
+    # Load the obj using tinyobjloader
+    scene = tinyobjloader.load(str(input_file), triangulate=False)
     # Define the stage where the output will go 
     stage: Usd.Stage = Usd.Stage.CreateNew(str(output_file))
 

@@ -15,9 +15,13 @@ Pay attention to your indentations if you are copying and pasting.
 ```
 
 ```py
-for mesh in scene.meshes:
+vertices = scene.attrib.vertices.tolist()
+normals = scene.attrib.normals.tolist()
+
+for shape in scene.shapes:
+    mesh = shape.mesh
     # Replace any invalid characters with underscores.
-    sanitized_mesh_name = Tf.MakeValidIdentifier(mesh.name)
+    sanitized_mesh_name = Tf.MakeValidIdentifier(shape.name)
     usd_mesh = UsdGeom.Mesh.Define(stage, f"/{sanitized_mesh_name}")
 ```
 
@@ -25,45 +29,40 @@ Based on the diagram below, we'll first extract the vertex indices of the face a
 
 ![](../../images/data-exchange/image6.png)
 
-3. Still within our loop, we'll create another loop to go through each vertex index for each mesh. This allows us to assemble both the face vertex indices and the face vertex count arrays for `UsdGeom.Mesh`. Add the following code underneath where we defined `usd_mesh`:
+3. Still within our loop, we'll collect the vertex indices used by this mesh and remap them from the global OBJ vertex list to a local per-mesh index range. Add the following code underneath where we defined `usd_mesh`:
 
 ```py
-
-# You can use the Vt APIs here instead of Python lists.
-# Especially keep this in mind for C++ implementations.
-face_vertex_counts = []
-face_vertex_indices = []
-for indices in mesh.indices:
-    # Convert the indices to a flat list
-    face_vertex_indices.extend(indices)
-    # Append the number of vertices for each face
-    face_vertex_counts.append(len(indices))
+# OBJ indexes one global vertex list. Keep only the points used by
+# this mesh and renumber its indices to match.
+global_indices = [int(i) for i in mesh.vertex_indices]
+used_indices = sorted(set(global_indices))
+local_index = {index: i for i, index in enumerate(used_indices)}
 ```
 
 ![](../../images/data-exchange/image3.png)
 
-Both OBJ and OpenUSD store lists of vertices and lists of faces that reference their member vertices by index. OBJ keeps one global list of vertices for all objects, whereas OpenUSD tracks vertices on a per-mesh basis. Fortunately, Assimp has already taken care of mapping the global vertices of OBJ to per-mesh.
+Both OBJ and OpenUSD store lists of vertices and lists of faces that reference their member vertices by index. OBJ keeps one global list of vertices for all objects, whereas OpenUSD tracks vertices on a per-mesh basis. Because `tinyobjloader` preserves OBJ's global vertex list, we filter down to the vertices used by each mesh and build a `local_index` map to renumber its `faceVertexIndices`.
 
-Another difference to note is that the indices from OBJ are grouped on a per-face basis, but OpenUSD prefers a flattened list of indices that can be recomposed into faces using an ordered list of face vertex counts. For an example, compare the `faces` and `faceVertexIndices` arrays in the image above.
+Another difference to note is that the indices from OBJ are grouped on a per-face basis, but OpenUSD prefers a flattened list of indices that can be recomposed into faces using an ordered list of face vertex counts. `tinyobjloader` already provides `mesh.vertex_indices` as a flat sequence and `mesh.num_face_vertices` as the per-face counts.
 
-This code accomplishes two things:
-
-- It flattens the per-face indices into one continuous list.
-- For each face, it counts how many indices it's made up of to populate the list of face vertex counts.
-
-4. Now, with the rest of the information from Assimp, we can create the {term}`attributes <Attribute>` to define the points, faces and normals of the meshes in OpenUSD. Let's add the following code to create these attributes. Place the code after our last loop but not inside of it.
+4. Now, with the rest of the information from `tinyobjloader`, we can create the {term}`attributes <Attribute>` to define the points, faces and normals of the meshes in OpenUSD. Let's add the following code to create these attributes inside the loop, underneath `local_index`:
 
 ```py
-
-usd_mesh.CreatePointsAttr(mesh.vertices)
-usd_mesh.CreateFaceVertexCountsAttr().Set(face_vertex_counts)
-usd_mesh.CreateFaceVertexIndicesAttr().Set(face_vertex_indices)
+usd_mesh.CreatePointsAttr([tuple(vertices[i]) for i in used_indices])
+usd_mesh.CreateFaceVertexCountsAttr().Set([int(count) for count in mesh.num_face_vertices])
+usd_mesh.CreateFaceVertexIndicesAttr().Set([local_index[i] for i in global_indices])
 # Treat the mesh as a polygonal mesh and not a subdivision surface.
 # Respect the normals or lack of normals from OBJ.
 usd_mesh.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
-if mesh.normals:
-    usd_mesh.CreateNormalsAttr(mesh.normals)
+normal_indices = [int(i) for i in mesh.normal_indices]
+# An index of -1 means that the face vertex has no normal.
+if normal_indices and -1 not in normal_indices:
+    usd_mesh.CreateNormalsAttr([tuple(normals[i]) for i in normal_indices])
+    # OBJ stores one normal per face vertex.
+    usd_mesh.SetNormalsInterpolation(UsdGeom.Tokens.faceVarying)
 ```
+
+A cube has eight points, and three faces meet at each point. To keep the edges sharp, each of those faces needs its own normal at the shared point. With `faceVarying` interpolation, USD reads one normal per face corner in the order of `faceVertexIndices`. Our six quads therefore use 24 normal entries while sharing the same eight points.
 
 It’s worth noting here that we’re setting the attribute values in two different ways:
 
@@ -83,7 +82,7 @@ import math
 from enum import Enum
 from pathlib import Path
 
-import assimp_py
+import tinyobjloader
 from pxr import Tf, Usd, UsdGeom
 
 logger = logging.getLogger("obj2usd")
@@ -101,34 +100,37 @@ class UpAxis(Enum):
 
 def extract(input_file: Path, output_file: Path) -> Usd.Stage:
     logger.info("Executing extraction phase...")
-    process_flags = 0
-    # Load the obj using Assimp 
-    scene = assimp_py.ImportFile(str(input_file), process_flags)
+    # Load the obj using tinyobjloader
+    scene = tinyobjloader.load(str(input_file), triangulate=False)
     # Define the stage where the output will go 
     stage: Usd.Stage = Usd.Stage.CreateNew(str(output_file))
 
-    for mesh in scene.meshes:
+    vertices = scene.attrib.vertices.tolist()
+    normals = scene.attrib.normals.tolist()
+
+    for shape in scene.shapes:
+        mesh = shape.mesh
         # Replace any invalid characters with underscores.
-        sanitized_mesh_name = Tf.MakeValidIdentifier(mesh.name)
+        sanitized_mesh_name = Tf.MakeValidIdentifier(shape.name)
         usd_mesh = UsdGeom.Mesh.Define(stage, f"/{sanitized_mesh_name}")
-        # You can use the Vt APIs here instead of Python lists.
-        # Especially keep this in mind for C++ implementations.
-        face_vertex_counts = []
-        face_vertex_indices = []
-        for indices in mesh.indices:
-            # Convert the indices to a flat list
-            face_vertex_indices.extend(indices)
-            # Append the number of vertices for each face
-            face_vertex_counts.append(len(indices))
-        
-        usd_mesh.CreatePointsAttr(mesh.vertices)
-        usd_mesh.CreateFaceVertexCountsAttr().Set(face_vertex_counts)
-        usd_mesh.CreateFaceVertexIndicesAttr().Set(face_vertex_indices)
+        # OBJ indexes one global vertex list. Keep only the points used by
+        # this mesh and renumber its indices to match.
+        global_indices = [int(i) for i in mesh.vertex_indices]
+        used_indices = sorted(set(global_indices))
+        local_index = {index: i for i, index in enumerate(used_indices)}
+
+        usd_mesh.CreatePointsAttr([tuple(vertices[i]) for i in used_indices])
+        usd_mesh.CreateFaceVertexCountsAttr().Set([int(count) for count in mesh.num_face_vertices])
+        usd_mesh.CreateFaceVertexIndicesAttr().Set([local_index[i] for i in global_indices])
         # Treat the mesh as a polygonal mesh and not a subdivision surface.
         # Respect the normals or lack of normals from OBJ.
         usd_mesh.CreateSubdivisionSchemeAttr(UsdGeom.Tokens.none)
-        if mesh.normals:
-            usd_mesh.CreateNormalsAttr(mesh.normals)
+        normal_indices = [int(i) for i in mesh.normal_indices]
+        # An index of -1 means that the face vertex has no normal.
+        if normal_indices and -1 not in normal_indices:
+            usd_mesh.CreateNormalsAttr([tuple(normals[i]) for i in normal_indices])
+            # OBJ stores one normal per face vertex.
+            usd_mesh.SetNormalsInterpolation(UsdGeom.Tokens.faceVarying)
 
     return stage
 
