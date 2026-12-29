@@ -3,8 +3,9 @@ name = "lousd"
 version = "1.6.2"
 description = "Learn OpenUSD sphinx-based website and tools."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 dependencies = [
+    "docutils>=0.23.2",
     "myst-nb>=1.2.0",
     "myst-parser>=4.0.1",
     "nvidia-sphinx-theme>=0.0.8",

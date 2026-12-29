@@ -5,7 +5,7 @@ alabaster==1.0.0
 appnope==0.1.4 ; sys_platform == 'darwin'
 asttokens==3.0.0
 attrs==25.3.0
-babel==2.17.0
+babel==2.19.0
 beautifulsoup4==4.13.4
 certifi==2025.4.26
 cffi==1.17.1 ; implementation_name == 'pypy'
@@ -16,7 +16,7 @@ comm==0.2.2
 dataclasses-json==0.6.7
 debugpy==1.8.14
 decorator==5.2.1
-docutils==0.21.2
+docutils==0.23.2
 executing==2.2.0
 fastjsonschema==2.21.1
 gltflib==1.0.13
@@ -36,15 +36,15 @@ jupyter-cache==1.0.1
 jupyter-client==8.6.3
 jupyter-core==5.8.1
 jupytext==1.17.2
-markdown-it-py==3.0.0
+markdown-it-py==4.4.0
 markupsafe==3.0.2
 marshmallow==3.26.2
 matplotlib-inline==0.1.7
-mdit-py-plugins==0.4.2
+mdit-py-plugins==0.8.0
 mdurl==0.1.2
 mypy-extensions==1.1.0
-myst-nb==1.2.0
-myst-parser==4.0.1
+myst-nb==1.4.0
+myst-parser==5.2.1
 nbclient==0.10.2
 nbformat==5.10.4
 nest-asyncio==1.6.0
@@ -70,14 +70,14 @@ pyyaml==6.0.2
 pyzmq==26.4.0
 referencing==0.36.2
 requests==2.32.5
-roman-numerals-py==3.1.0
+roman-numerals==4.1.0
 rpds-py==0.24.0
 six==1.17.0
 snowballstemmer==3.0.1
 soupsieve==2.7
-sphinx==8.2.3
+sphinx==9.2.0
 sphinx-copybutton==0.5.2
-sphinx-design==0.6.1
+sphinx-design==0.7.0
 sphinx-tippy==0.4.3
 sphinxcontrib-applehelp==2.0.0
 sphinxcontrib-devhelp==2.0.0

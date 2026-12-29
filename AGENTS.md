@@ -36,7 +36,7 @@ uv run python -m http.server 8000 -d docs/_build/html/
 ### Important Notes
 - The build must complete without new Sphinx warnings or errors. There are 163 warnings in a typical build that are acceptable.
 - The repository uses Git LFS for large files (images, videos, USD assets)
-- Python 3.12+ is required (specified in `pyproject.toml`)
+- Python 3.13+ is required for the documentation build (specified in `pyproject.toml`)
 
 ## Repository Structure
 
